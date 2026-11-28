@@ -9,6 +9,10 @@ on:
         description: "Pesquisar agora mesmo que a última pesquisa tenha sido há menos de 2,5 h"
         type: boolean
         default: false
+      send_summary:
+        description: "Enviar no Telegram o resumo da pesquisa mais recente"
+        type: boolean
+        default: false
       test_alert:
         description: "Enviar mensagem de teste no Telegram/e-mail"
         type: boolean
@@ -75,6 +79,18 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
         run: python -m monitor run --trigger "${{ github.event_name }}" ${{ (github.event_name == 'workflow_dispatch' && inputs.force) && '--force' || '' }}
+
+      - name: Enviar resumo
+        if: github.event_name == 'workflow_dispatch' && inputs.send_summary
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: python -m monitor summary
 
       - name: Salvar histórico no repositório
         if: github.event_name != 'push'

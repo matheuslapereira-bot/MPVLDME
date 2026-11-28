@@ -26,6 +26,7 @@ def main(argv=None) -> int:
     e.add_argument("--out", default="site")
     sub.add_parser("test-alert", help="envia uma mensagem de teste para os canais configurados")
     sub.add_parser("status", help="mostra o resumo atual")
+    sub.add_parser("summary", help="envia no Telegram/e-mail o resumo da pesquisa mais recente")
     args = p.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -50,6 +51,17 @@ def main(argv=None) -> int:
             tg = alerts.send_telegram(text, db=db) if cfg.get("alertas", {}).get("telegram", True) else "desligado"
             em = alerts.send_email("Teste do monitor de passagens", "Os alertas por e-mail estão funcionando.") \
                 if cfg.get("alertas", {}).get("email") else "desligado"
+            print(json.dumps({"telegram": tg, "email": em}, ensure_ascii=False))
+            return 0 if "erro" not in (tg + em) else 1
+        if args.cmd == "summary":
+            res = alerts.build_summary(db, cfg)
+            if not res:
+                print("sem pesquisa para resumir")
+                return 1
+            html, body = res
+            tg = alerts.send_telegram(html, db=db) if cfg.get("alertas", {}).get("telegram", True) else "desligado"
+            em = alerts.send_email("Resumo da busca de passagens", body) if cfg.get("alertas", {}).get("email") else "desligado"
+            print(body)
             print(json.dumps({"telegram": tg, "email": em}, ensure_ascii=False))
             return 0 if "erro" not in (tg + em) else 1
         if args.cmd == "status":

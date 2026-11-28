@@ -320,3 +320,62 @@ def deliver(db: Database, cfg: dict, alerts: list[dict], session=None) -> None:
             status["email"] = send_email(a["title"], a["body"])
         db.set_alert_delivery(a["id"], status)
         log.info("Alerta %s: %s", a["title"], status)
+
+
+# ----------------------------------------------------------------------
+def build_summary(db: Database, cfg: dict) -> tuple[str, str] | None:
+    """Resumo da pesquisa mais recente (não depende de bater a meta)."""
+    last = db.last_successful_run()
+    if not last:
+        return None
+    rows = [r for r in db.observations() if r["run_id"] == last["id"]]
+    if not rows:
+        return None
+    target = float(cfg.get("precos_alvo", {}).get("por_pessoa_com_mala") or 0)
+    series = analysis.group_runs(db.observations(), analysis.track_of)
+    acfg = cfg.get("alertas", {})
+    lines = [f"Pesquisa de {local_time(last['started_at'])} (horário de Brasília) · {len(rows)} tarifas"]
+
+    def best(pred):
+        cand = [r for r in rows if pred(r)]
+        return min(cand, key=lambda r: r["price_pp"]) if cand else None
+
+    mc = best(lambda r: r["kind"] == "multidestinos")
+    if mc:
+        info = describe(mc)
+        lines.append("")
+        lines.append(f"✈️ Menor multidestinos: {brl(mc['price_pp'])}/pessoa ({brl(mc['price_total'])} o casal)")
+        lines.append(f"{', '.join(json.loads(mc['airlines']))} · {baggage_note(mc)}")
+        for leg in info["legs"]:
+            lines.append(f"{leg['sentido']}: {leg['rota']} · {leg['partida']} → {leg['chegada']} · {leg['duracao']}")
+    sellers = {}
+    for r in rows:
+        if r["validated"] and r["seller"] and (r["seller"] not in sellers or r["price_pp"] < sellers[r["seller"]]["price_pp"]):
+            sellers[r["seller"]] = r
+    if sellers:
+        lines.append("")
+        lines.append("🏷️ Confirmado no vendedor:")
+        for s, r in sorted(sellers.items(), key=lambda kv: kv[1]["price_pp"])[:4]:
+            lines.append(f"• {s}: {brl(r['price_pp'])}/pessoa · {baggage_note(r)}")
+    sep = best(lambda r: r["kind"] == "bilhetes_separados")
+    if sep:
+        lines.append(f"🔀 Bilhetes separados: {brl(sep['price_pp'])}/pessoa (com riscos de conexão)")
+    with_bag = [r for r in rows if r["baggage"] == BAG_INCLUDED and not r["separate_tickets"]]
+    lines.append("")
+    if with_bag:
+        b = min(with_bag, key=lambda r: r["price_bag_pp"])
+        gap = b["price_bag_pp"] - target
+        lines.append(f"🎯 Meta {brl(target)}/pessoa com mala: melhor com mala {brl(b['price_bag_pp'])}"
+                     + (" ✅ abaixo da meta!" if gap <= 0 else f" (faltam {brl(gap)})"))
+    elif target:
+        lines.append(f"🎯 Meta {brl(target)}/pessoa com mala: nenhuma tarifa com mala incluída confirmada nesta pesquisa")
+    s = series.get("multidestinos") or []
+    if s:
+        tr = analysis.classify_trend([v for _, _, v, _ in s],
+                                     int(acfg.get("janela_tendencia", 8)), min(int(acfg.get("janela_tendencia", 8)), 6))
+        lines.append(f"📊 Tendência: {tr['texto']}")
+    link = (mc or rows[0])["booking_url"]
+    title = "🔎 Resumo da busca de passagens"
+    body = "\n".join(lines)
+    html = f"<b>{escape(title)}</b>\n{escape(body)}" + (f'\n<a href="{escape(link)}">Ver no Google Flights</a>' if link else "")
+    return html, body
