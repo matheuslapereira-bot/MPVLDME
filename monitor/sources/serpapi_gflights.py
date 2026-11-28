@@ -323,7 +323,7 @@ def _booking_variants(base: Itinerary, data: dict, scope) -> list[Itinerary]:
         it = Itinerary(
             source=base.source, kind=base.kind, legs=base.legs, price_total=scope(price), currency=base.currency,
             passengers=base.passengers, complete=True, baggage=bag,
-            bag_fee_total=(fee_pp * base.passengers * len(base.legs)) if fee_pp is not None else None,
+            bag_fee_total=None,  # o texto do Google não diz se o valor é por trecho, por pessoa ou total: não somamos
             fare_name=fare, restrictions=restrictions, validated=True, seller=seller, booking_url=gf_url,
             validation_note=f"Preço confirmado no vendedor ({seller}) via Google Flights",
             separate_tickets=separate, risks=list(SEPARATE_RISKS) if separate else [],

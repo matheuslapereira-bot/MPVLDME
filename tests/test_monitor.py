@@ -27,8 +27,9 @@ def test_full_multicity_flow_parses_and_validates(cfg, db):
     basic = next(r for r in validated if r["fare_name"] == "Basic")
     assert basic["baggage"] == BAG_INCLUDED and basic["price_pp"] == (12400 + 1250) / 2
     disc = next(r for r in validated if r["fare_name"] == "Discount")
-    # mala cobrada: R$400 por pessoa por trecho -> 2 pessoas x 2 trechos somados ao preço com mala
-    assert disc["baggage"] == BAG_EXTRA and disc["price_bag_pp"] == (12400 + 1600) / 2
+    # mala cobrada: o valor informado é ambíguo, então não é somado e a tarifa fica marcada
+    assert disc["baggage"] == BAG_EXTRA and disc["price_bag_pp"] == 12400 / 2
+    assert "1st checked bag" in disc["data"]
     sep = next(r for r in rows if r["kind"] == "bilhetes_separados")
     assert sep["separate_tickets"] == 1 and "Bilhetes separados" in sep["data"]
     # registro da pesquisa

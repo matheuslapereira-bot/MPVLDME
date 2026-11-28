@@ -106,6 +106,6 @@ a execução alguns minutos em horários de pico.
 ## 4. Limitações conhecidas
 
 - **Preço para 2 adultos**: o Google Flights informa o total do grupo (`preco_e_total_do_grupo: true`). Na primeira execução, confira um valor no site. Se aparecer o preço de uma pessoa só, mude a opção para `false`.
-- **Custo da mala**: quando o vendedor informa "1st checked bag: R$ X", o app soma X × passageiros × trechos. É o padrão das companhias em voos intercontinentais, mas confira antes de comprar.
+- **Custo da mala**: o Google Flights informa algo como "1st checked bag: 1575", sem dizer se o valor é por pessoa, por trecho ou total. Por isso o app não soma esse valor: a tarifa aparece como "mala cobrada à parte, valor não informado" e o texto original fica no painel. Só tarifas com mala incluída contam como "com mala" para a meta.
 - **Duffel**: quando há vários aeroportos (FCO,CIA), usa só o primeiro. Valores em outra moeda são convertidos pela taxa do BCE (frankfurter.app).
 - O painel é estático e não salva configurações sozinho. As mudanças entram por commit no `config.yaml`.
