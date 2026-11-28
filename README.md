@@ -64,6 +64,8 @@ pesquisas, mostra "coletando dados". Uma oscilação isolada não vira tendênci
 | 📉 Tendência de queda | o teste estatístico acima indica queda consistente |
 | ⚠️ Fonte desatualizada | fonte sem dados novos há 9 h |
 
+Além dos alertas, com `alertas.resumo: cada_pesquisa` o app manda no Telegram um resumo de cada pesquisa: o menor preço, o preço em cada vendedor, os bilhetes separados, a distância até a meta e a tendência. Para desligar, use `desligado`.
+
 O mesmo alerta para a mesma tarifa não se repete por 24 h, a não ser que o preço caia mais 2%.
 
 ## 2. Como colocar no ar (cerca de 15 minutos)

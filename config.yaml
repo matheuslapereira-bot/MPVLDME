@@ -39,6 +39,7 @@ preferencias:
   companhias_evitar: []
 
 alertas:
+  resumo: cada_pesquisa       # cada_pesquisa | desligado — resumo da busca no Telegram/e-mail
   telegram: true
   email: false
   queda_significativa_pct: 5        # queda vs mediana das 3 últimas pesquisas

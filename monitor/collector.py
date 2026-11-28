@@ -123,5 +123,17 @@ def run(cfg: dict, db: Database, *, trigger: str = "agendado", force: bool = Fal
         db.log("erro", f"alertas: {exc!r}", run_id)
         log.exception("Falha ao processar alertas")
     db.finish_run(run_id, status, calls, found, msg)
+    acfg = cfg.get("alertas", {})
+    if notify and status != "falhou" and acfg.get("resumo", "desligado") == "cada_pesquisa":
+        try:
+            summary = alerts.build_summary(db, cfg)
+            if summary:
+                html, body = summary
+                if acfg.get("telegram", True):
+                    db.log("info", f"resumo telegram: {alerts.send_telegram(html, session=session, db=db)}", run_id)
+                if acfg.get("email"):
+                    db.log("info", f"resumo e-mail: {alerts.send_email('Resumo da busca de passagens', body)}", run_id)
+        except Exception as exc:  # noqa: BLE001
+            db.log("erro", f"resumo: {exc!r}", run_id)
     log.info("Execução %s: %s (%s chamadas, %s alertas)", run_id, msg, calls, len(new_alerts))
     return {"status": status, "run_id": run_id, "found": found, "calls": calls, "alerts": len(new_alerts), "message": msg}

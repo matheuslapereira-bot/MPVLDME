@@ -202,3 +202,16 @@ def test_telegram_without_chat_explains(db, monkeypatch):
             return Resp(200, {"ok": True, "result": []})
 
     assert "/start" in alerts.send_telegram("oi", session=S(), db=db)
+
+
+def test_summary_sent_each_run(cfg, db):
+    cfg["alertas"]["resumo"] = "cada_pesquisa"
+    sess = FakeSerp()
+    run_at(cfg, db, sess, 0)
+    texts = [m["text"] for m in sess.telegram]
+    assert any("Resumo da busca" in t and "Menor multidestinos" in t for t in texts)
+    cfg["alertas"]["resumo"] = "desligado"
+    n = len(sess.telegram)
+    sess.price = 12400
+    run_at(cfg, db, sess, 1)
+    assert not any("Resumo da busca" in m["text"] for m in sess.telegram[n:])
