@@ -72,6 +72,8 @@ class FakeSerp:
         meta = {"search_metadata": {"google_flights_url": "https://www.google.com/travel/flights?tfs=fake"}}
         p = params or {}
         if "booking_token" in p:
+            if "multi_city_json" not in p and "departure_id" not in p:
+                return Resp(400, {"error": "Missing `departure_id` parameter."})
             return Resp(200, meta | {"booking_options": booking_options(self.price)})
         if "departure_token" in p:
             return Resp(200, meta | {"best_flights": leg2_options(self.price)})

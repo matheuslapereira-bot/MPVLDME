@@ -174,7 +174,7 @@ class SerpApiGoogleFlights:
             if not token:
                 continue
             try:
-                d3 = self._call(budget, self._base_params() | {"booking_token": token})
+                d3 = self._call(budget, params | {"booking_token": token})
             except SourceError as exc:
                 self.errors.append(f"vendedor: {exc}")
                 continue
