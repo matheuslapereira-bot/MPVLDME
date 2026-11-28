@@ -1,0 +1,51 @@
+# Configuração do monitor de passagens. Edite e faça commit: a próxima execução já usa os novos valores.
+
+viagem:
+  nome: "Lua de mel - Europa 2027"
+  adultos: 2
+  moeda: BRL
+  cabine: economy            # economy | premium_economy | business
+  trechos:                   # bilhete multidestinos (open-jaw)
+    - origem: CNF
+      destino: AMS
+      data: "2027-08-08"
+    - origem: "FCO,CIA"      # Roma: Fiumicino ou Ciampino
+      destino: CNF
+      data: "2027-08-27"
+  # Também pesquisar dois bilhetes só de ida separados (sinalizado com os riscos)
+  pesquisar_bilhetes_separados: true
+
+precos_alvo:
+  por_pessoa_com_mala: 6000  # meta definida no roteiro (R$)
+  # Referência da pesquisa manual de 28/11/2026 (TAP Básica com mala via Lisboa)
+  referencia_por_pessoa: 6804
+  # Preço acima do qual nem vale alertar sobre quedas
+  teto_por_pessoa: 9000
+
+monitoramento:
+  intervalo_horas: 3          # o agendamento real fica em .github/workflows/monitor.yml
+  intervalo_minimo_horas: 2.5 # evita pesquisas duplicadas se rodar antes da hora
+  fonte_desatualizada_horas: 9  # avisa se uma fonte ficar 9h sem dados novos
+  serpapi:
+    buscas_por_mes: 250       # 250 = plano grátis; 1000 = Starter (US$ 25)
+    opcoes_de_ida_detalhadas: 3   # quantas idas recebem busca da volta (se houver orçamento)
+    validar_com_vendedor: 2   # quantos itinerários completos recebem consulta de preço no vendedor
+    preco_e_total_do_grupo: true  # o Google Flights mostra o total para todos os passageiros
+
+preferencias:
+  max_escalas: 2              # por sentido
+  duracao_max_horas: 30       # por sentido
+  companhias_preferidas: [TP, KL, AF, LX, LA]
+  companhias_evitar: []
+
+alertas:
+  telegram: true
+  email: false
+  queda_significativa_pct: 5        # queda vs mediana das 3 últimas pesquisas
+  queda_significativa_min_reais: 300
+  oportunidade_desvios: 1.5         # z-score abaixo da média histórica
+  excepcional_desvios: 2.5
+  min_observacoes_historico: 8      # antes disso não há alerta por histórico
+  janela_tendencia: 8               # pesquisas usadas na análise de tendência
+  repetir_mesmo_alerta_apos_horas: 24
+  repetir_se_cair_mais_pct: 2

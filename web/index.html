@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor de passagens · Lua de mel</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/chart.umd.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1 id="trip-name">Monitor de passagens</h1>
+    <p id="trip-route" class="muted"></p>
+  </div>
+  <div id="status-pill" class="pill">carregando…</div>
+</header>
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="dashboard">Painel</button>
+  <button class="tab" data-tab="precos">Preços</button>
+  <button class="tab" data-tab="alertas">Alertas <span id="alert-count" class="badge"></span></button>
+  <button class="tab" data-tab="config">Configurações</button>
+  <button class="tab" data-tab="fontes">Fontes e registros</button>
+</nav>
+<main>
+  <section id="tab-dashboard" class="panel active">
+    <div id="empty" class="notice hidden"></div>
+    <div class="grid kpis">
+      <div class="card"><span class="label">Status do monitoramento</span><strong id="k-status">—</strong><span id="k-status-sub" class="muted"></span></div>
+      <div class="card"><span class="label">Última atualização</span><strong id="k-last">—</strong><span id="k-last-sub" class="muted"></span></div>
+      <div class="card"><span class="label">Próxima pesquisa</span><strong id="k-next">—</strong><span class="muted">a cada <span id="k-interval">3</span>h, pode atrasar alguns minutos</span></div>
+      <div class="card accent"><span class="label">Menor preço agora (por pessoa, com mala)</span><strong id="k-best">—</strong><span id="k-best-sub" class="muted"></span></div>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h2>Tendência atual</h2>
+        <div id="trend-list"></div>
+      </div>
+      <div class="card">
+        <h2>Oportunidades identificadas</h2>
+        <div id="opp-list"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Melhores tarifas da última pesquisa</h2>
+      <div id="best-list"></div>
+    </div>
+    <div class="card">
+      <h2>Evolução do menor preço por pessoa (viagem completa)</h2><p class="muted small">Mala somada quando a fonte informa o valor. Os trechos só de ida aparecem na aba Preços.</p>
+      <div class="chart-box"><canvas id="chart-main"></canvas></div>
+    </div>
+  </section>
+
+  <section id="tab-precos" class="panel">
+    <div class="card">
+      <h2>Resumo por tipo de itinerário</h2>
+      <div class="table-wrap"><table id="stats-table"></table></div>
+      <p class="muted small">Preços por pessoa. "Com mala" soma a mala despachada quando a fonte informa o valor; quando não informa, o preço aparece sem mala e com aviso.</p>
+    </div>
+    <div class="grid two">
+      <div class="card"><h2>Só ida e só volta (preço por trecho)</h2><div class="chart-box"><canvas id="chart-legs"></canvas></div></div>
+    <div class="card"><h2>Por companhia aérea</h2><div class="chart-box"><canvas id="chart-airlines"></canvas></div><div class="table-wrap"><table id="airline-table"></table></div></div>
+      <div class="card"><h2>Voos diretos x com conexões</h2><div class="chart-box"><canvas id="chart-conn"></canvas></div><div id="conn-note" class="muted small"></div></div>
+    </div>
+    <div class="card">
+      <h2>Tarifas encontradas na última pesquisa</h2>
+      <div class="filters">
+        <label>Tipo <select id="f-kind"><option value="">todos</option></select></label>
+        <label>Companhia <select id="f-airline"><option value="">todas</option></select></label>
+        <label>Preço máx. por pessoa <input id="f-price" type="number" step="100" placeholder="R$"></label>
+        <label>Escalas máx. <select id="f-stops"><option value="">qualquer</option><option>0</option><option>1</option><option>2</option></select></label>
+        <label>Duração máx. (h) <input id="f-dur" type="number" step="1" placeholder="por sentido"></label>
+        <label class="check"><input id="f-bag" type="checkbox"> só com mala confirmada</label>
+        <label class="check"><input id="f-valid" type="checkbox"> só preços confirmados no vendedor</label>
+      </div>
+      <div id="fare-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-alertas" class="panel">
+    <div class="card"><h2>Alertas</h2><div id="alert-list"></div></div>
+  </section>
+
+  <section id="tab-config" class="panel">
+    <div class="card">
+      <h2>Configurações</h2>
+      <p class="muted">O painel é estático e não guarda alterações sozinho. Ajuste os campos, clique em <b>Gerar config.yaml</b>, copie e cole no arquivo do repositório (o link abre o editor do GitHub). A próxima pesquisa já usa os novos valores.</p>
+      <form id="cfg-form" class="form-grid">
+        <fieldset><legend>Preços-alvo (por pessoa)</legend>
+          <label>Meta com mala (R$) <input name="alvo" type="number" step="50"></label>
+          <label>Teto para alertas de queda (R$) <input name="teto" type="number" step="100"></label>
+        </fieldset>
+        <fieldset><legend>Alertas</legend>
+          <label class="check"><input name="telegram" type="checkbox"> Telegram</label>
+          <label class="check"><input name="email" type="checkbox"> E-mail</label>
+          <label>Queda significativa (%) <input name="queda_pct" type="number" step="0.5"></label>
+          <label>Queda mínima (R$/pessoa) <input name="queda_min" type="number" step="50"></label>
+          <label>Repetir o mesmo alerta após (h) <input name="repetir" type="number" step="1"></label>
+        </fieldset>
+        <fieldset><legend>Frequência</legend>
+          <label>Intervalo entre pesquisas (h) <input name="intervalo" type="number" min="1" step="1"></label>
+          <label>Buscas SerpApi por mês <input name="buscas" type="number" step="50"></label>
+          <p class="muted small">Mudar o intervalo exige também ajustar o <code>cron</code> em <code>.github/workflows/monitor.yml</code>.</p>
+        </fieldset>
+        <fieldset><legend>Preferências de voo</legend>
+          <label>Escalas máximas por sentido <input name="escalas" type="number" min="0" max="2"></label>
+          <label>Duração máxima por sentido (h) <input name="duracao" type="number" step="1"></label>
+          <label>Companhias preferidas (códigos) <input name="pref" placeholder="TP, KL, AF"></label>
+          <label>Companhias a evitar (códigos) <input name="evitar" placeholder="ex.: XX"></label>
+        </fieldset>
+      </form>
+      <div class="row"><button id="cfg-gen" class="btn">Gerar config.yaml</button> <button id="cfg-copy" class="btn ghost">Copiar</button> <a id="cfg-edit" class="btn ghost" target="_blank" rel="noopener">Abrir config.yaml no GitHub</a></div>
+      <pre id="cfg-out" class="code hidden"></pre>
+    </div>
+  </section>
+
+  <section id="tab-fontes" class="panel">
+    <div class="card"><h2>Fontes de dados</h2><div id="source-list"></div></div>
+    <div class="card"><h2>Pesquisas realizadas</h2><div class="table-wrap"><table id="runs-table"></table></div></div>
+    <div class="card"><h2>Registros</h2><div id="log-list" class="logs"></div></div>
+  </section>
+</main>
+<footer class="muted small">Preços coletados automaticamente. Confirme sempre no site do vendedor antes de comprar. Horários em Brasília. <span id="gen"></span></footer>
+</body>
+</html>
