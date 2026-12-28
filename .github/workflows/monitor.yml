@@ -2,11 +2,11 @@ name: Monitor de passagens
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # a cada 3 horas (UTC), no minuto 17 para fugir do pico do GitHub
+    - cron: "17 0,12 * * *"   # a cada 12 horas: 00:17 e 12:17 UTC = 21:17 e 09:17 em Brasília
   workflow_dispatch:
     inputs:
       force:
-        description: "Pesquisar agora mesmo que a última pesquisa tenha sido há menos de 2,5 h"
+        description: "Pesquisar agora mesmo que a última pesquisa tenha sido há menos de 10 h"
         type: boolean
         default: false
       send_summary:

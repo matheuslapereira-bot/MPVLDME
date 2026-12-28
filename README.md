@@ -1,6 +1,6 @@
 # Monitor de passagens aéreas · Lua de mel 2027
 
-Monitora a cada 3 horas os preços da viagem **Belo Horizonte (CNF) → Amsterdam (AMS) em 08/08/2027** e
+Monitora a cada 12 horas os preços da viagem **Belo Horizonte (CNF) → Amsterdam (AMS) em 08/08/2027** e
 **Roma (FCO/CIA) → Belo Horizonte (CNF) em 27/08/2027**, para 2 adultos, guarda o histórico, analisa
 tendências e envia alertas no Telegram (e, se quiser, por e-mail) quando aparece uma oportunidade.
 
@@ -8,7 +8,7 @@ Tudo roda no GitHub, sem servidor próprio e sem depender do seu computador ou n
 
 | Peça | Onde roda | Custo |
 |---|---|---|
-| Agendador (a cada 3 h) | GitHub Actions (`.github/workflows/monitor.yml`) | grátis |
+| Agendador (a cada 12 h) | GitHub Actions (`.github/workflows/monitor.yml`) | grátis |
 | Backend de coleta e análise | Python (`monitor/`) dentro do Actions | grátis |
 | Banco de dados | SQLite (`data/monitor.db`), versionado no próprio repositório | grátis |
 | Painel web | GitHub Pages (`web/` + `data.json` gerado a cada execução) | grátis (repositório público, ou privado com GitHub Pro) |
@@ -85,7 +85,7 @@ O mesmo alerta para a mesma tarifa não se repete por 24 h, a não ser que o pre
    receber a mensagem de teste no Telegram) e **force**.
 5. O painel fica em `https://<seu-usuário>.github.io/<repositório>/`.
 
-A partir daí, o GitHub executa sozinho a cada 3 horas. Os horários do cron estão em UTC e o GitHub pode atrasar
+A partir daí, o GitHub executa sozinho a cada 12 horas. Os horários do cron estão em UTC e o GitHub pode atrasar
 a execução alguns minutos em horários de pico.
 
 ## 3. Operação

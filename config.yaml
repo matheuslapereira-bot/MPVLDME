@@ -23,9 +23,9 @@ precos_alvo:
   teto_por_pessoa: 9000
 
 monitoramento:
-  intervalo_horas: 3          # o agendamento real fica em .github/workflows/monitor.yml
-  intervalo_minimo_horas: 2.5 # evita pesquisas duplicadas se rodar antes da hora
-  fonte_desatualizada_horas: 9  # avisa se uma fonte ficar 9h sem dados novos
+  intervalo_horas: 12         # o agendamento real fica em .github/workflows/monitor.yml
+  intervalo_minimo_horas: 10  # evita pesquisas duplicadas se rodar antes da hora
+  fonte_desatualizada_horas: 30  # avisa se uma fonte ficar 30h sem dados novos
   serpapi:
     buscas_por_mes: 250       # 250 = plano grátis; 1000 = Starter (US$ 25)
     opcoes_de_ida_detalhadas: 3   # quantas idas recebem busca da volta (se houver orçamento)
