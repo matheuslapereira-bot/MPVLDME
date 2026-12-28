@@ -64,6 +64,7 @@ def test_duplicate_runs_are_skipped(cfg, db):
 
 
 def test_source_failure_is_recorded_and_flagged_stale(cfg, db):
+    cfg["monitoramento"]["fonte_desatualizada_horas"] = 9
     ok = FakeSerp()
     run_at(cfg, db, ok, 0)
     bad = FakeSerp(fail=True)
